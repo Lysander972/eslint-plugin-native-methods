@@ -1,0 +1,46 @@
+{
+  "name": "@lilysandros/eslint-plugin-native-methods",
+  "version": "0.1.1",
+  "description": "ESLint rules for rejecting calls that reach Node native binary implementations",
+  "license": "LGPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Lysander972/eslint-plugin-native-methods.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Lysander972/eslint-plugin-native-methods/issues"
+  },
+  "homepage": "https://github.com/Lysander972/eslint-plugin-native-methods#readme",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "peerDependencies": {
+    "eslint": ">=9"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "node --import=tsx --test test/*.test.ts",
+    "publish:package": "npm publish --access public --registry=https://registry.npmjs.org/"
+  },
+  "devDependencies": {
+    "@types/node": "24.11.1",
+    "eslint": "10.10.0",
+    "tsx": "4.23.13",
+    "typescript": "6.0.2"
+  }
+}
