@@ -9,3 +9,9 @@ export default [nativeMethods.configs.recommended]
 ```
 
 Methods implemented entirely in JavaScript remain available when their call graph does not reach a native binding.
+
+## Publishing
+
+The GitHub Actions workflow builds and tests the archive on main. It publishes new versions directly through npm Trusted Publishing. Configure the package on npm for `Lysander972/eslint-plugin-native-methods`, workflow `publish.yml`, with the environment field empty and `npm publish` enabled. Run the workflow on main to resume a release. An existing version skips upload.
+
+For a non-publishing check, run the workflow on main with `check_oidc` enabled. This verifies the identity exchange even if the current version is already public. It skips the upload step.

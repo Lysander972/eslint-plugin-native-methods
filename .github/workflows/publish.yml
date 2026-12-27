@@ -5,6 +5,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      check_oidc:
+        description: Verify npm OIDC without uploading the archive
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -44,16 +49,27 @@ jobs:
       - uses: actions/setup-node@v7.2.0
         with:
           node-version: '24.23.0'
-          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
       - uses: actions/download-artifact@v8
         with:
           name: npm-package
+      - name: Verify npm identity only
+        if: inputs.check_oidc
+        run: |
+          archive=$(jq -r '.[0].filename' package-info.json)
+          # npm checks OIDC before rejecting an existing version. A dry run can also exit zero without credentials.
+          result=$(npm publish "$archive" --dry-run --json --no-color --loglevel=verbose --logs-max=0 --fetch-retries=0 2>&1 >/dev/null | grep '^npm verbose oidc ' || true)
+          if ! grep -Fxq 'npm verbose oidc Successfully retrieved and set token' <<< "$result"; then
+            echo "::error::npm rejected the workflow identity. Check the package's Trusted Publisher for Lysander972/eslint-plugin-native-methods, publish.yml, no environment."
+            exit 1
+          fi
       - name: Publish through npm trusted publishing
+        if: ${{ !inputs.check_oidc }}
         run: |
           name=$(jq -r '.[0].name' package-info.json)
           version=$(jq -r '.[0].version' package-info.json)
           archive=$(jq -r '.[0].filename' package-info.json)
-          versions=$(npm view "$name" versions --json --prefer-online 2>/dev/null || echo '[]')
+          versions=$(npm view "$name" versions --json --prefer-online)
           if jq -e --arg v "$version" 'index($v) != null' <<< "$versions" > /dev/null; then
             echo "$name@$version is already published"
             exit 0
